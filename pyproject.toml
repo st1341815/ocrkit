@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocrkit"
+version = "1.0.0"
+description = "本地 OCR + 视觉模型双通道读图：图片/PDF 转文本、表格与坐标，纯本地推理，不消耗 API 额度"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "ocrkit contributors" }]
+keywords = ["ocr", "paddleocr", "pdf", "vlm", "vision", "local", "offline"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Capture :: Scanned Documents",
+    "Topic :: Text Processing",
+]
+# 主包刻意保持零依赖：重依赖（paddle 全家桶约 1.4GB）装在独立 venv 里，
+# 由 scripts/install.sh 管理，不污染调用方的环境。
+dependencies = []
+
+[project.optional-dependencies]
+# 只做视觉模型读图，不需要 paddle
+vlm = ["requests>=2.28", "Pillow>=10.0", "pypdfium2>=4.0"]
+# 本地 OCR 全家桶（体积大，一般用 scripts/install.sh 装到独立 venv）
+ocr = [
+    "paddlepaddle==3.3.1",
+    "paddleocr==3.7.0",
+    "paddlex[ocr]==3.7.2",
+    "Pillow>=10.0",
+    "pypdfium2>=4.0",
+    "requests>=2.28",
+]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+ocrkit = "ocrkit.cli_ocr:main"
+ocrkit-look = "ocrkit.cli_vlook:main"
+
+[project.urls]
+Homepage = "https://github.com/st1341815/ocrkit"
+Issues = "https://github.com/st1341815/ocrkit/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
